@@ -22,7 +22,7 @@ from custom_components.solax_modbus.energy_dashboard import (
 )
 from custom_components.solax_modbus.plugin_solax import GEN4, HYBRID, PM, X3
 from custom_components.solax_modbus.plugin_solax import plugin_instance as solax_plugin
-from custom_components.solax_modbus.sensor import SolaXModbusSensor, entityToListSingle
+from custom_components.solax_modbus.sensor import SolaXModbusSensor, entity_to_list_single
 
 from .test_energy_dashboard_coordinator import FakeHass
 from .test_poll_snapshot import make_hub
@@ -181,7 +181,7 @@ async def test_disabled_inverter_count_is_polled_as_an_aggregate_dependency() ->
     master.sleepzero = []
     master.bad_regs = {"holding": set(), "input": set()}
     master._hass = hass
-    entityToListSingle(master, "Energy Dashboard", [], {}, {}, DEVICE, description, None, None)
+    entity_to_list_single(master, "Energy Dashboard", [], [], {}, {}, DEVICE, description, None, None)
     count = master.sensorDescriptions["pm_inverter_count"]
     assert not count.entity_registry_enabled_default
 

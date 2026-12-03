@@ -13868,17 +13868,19 @@ class solax_plugin(plugin_base):
             new_read_scale = hub.data.get("config_export_control_limit_readscale")
             if new_read_scale is not None:
                 _LOGGER.info("local data update callback for read_scale: %s enabled: %s", new_read_scale, config_scale_entity.enabled)
+                # Update the read-scale on the number description
                 number_entity = hub.numberEntities.get("export_control_user_limit")
-                sensor_entity = hub.sensorEntities.get("export_control_user_limit")
                 if number_entity and number_entity.entity_description.read_scale != new_read_scale:
                     number_entity.entity_description = replace(
                         number_entity.entity_description,
                         read_scale=new_read_scale,
                     )
                     descriptors_changed = True
-                if sensor_entity and sensor_entity.entity_description.read_scale != new_read_scale:
-                    sensor_entity.entity_description = replace(
-                        sensor_entity.entity_description,
+                # Also update the readback sensor description
+                sensor_description = hub.sensorDescriptions.get("export_control_user_limit")
+                if sensor_description and sensor_description.read_scale != new_read_scale:
+                    hub.sensorDescriptions["export_control_user_limit"] = replace(
+                        sensor_description,
                         read_scale=new_read_scale,
                     )
                     descriptors_changed = True

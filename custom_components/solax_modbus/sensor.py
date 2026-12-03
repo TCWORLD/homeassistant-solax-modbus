@@ -157,13 +157,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     hub = hass.data[DOMAIN][hub_name]["hub"]
 
     entities: list[SensorEntity] = []
+    internal_entities: list[SensorEntity] = []
     initial_groups: dict[Any, Any] = {}
 
-    computedRegs: dict[Any, Any] = {}
+    computed_regs: dict[Any, Any] = {}
 
     plugin = hub.plugin  # getPlugin(hub_name)
 
-    async def readFollowUp(old_data: Any, new_data: Any) -> bool:
+    async def read_follow_up(old_data: Any, new_data: Any) -> bool:
         dev_registry = dr.async_get(hass)
         device = get_device_by_identifier(dev_registry, (DOMAIN, hub_name, INVERTER_IDENT), entry.entry_id)
         if device is not None:
@@ -185,26 +186,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         )
         return False
 
-    entityToList(
+    entity_to_list(
         hub,
         hub_name,
         entities,
+        internal_entities,
         initial_groups,
-        computedRegs,
+        computed_regs,
         hub.device_info,
         plugin.SENSOR_TYPES,
         inverter_name_suffix,
         "",
         None,
-        readFollowUp,
+        read_follow_up,
     )
     for sensor_description in COMMUNICATION_SENSOR_TYPES:
-        entityToListSingle(
+        entity_to_list_single(
             hub,
             hub_name,
             entities,
+            internal_entities,
             initial_groups,
-            computedRegs,
+            computed_regs,
             hub.device_info,
             sensor_description,
             None,
@@ -262,14 +265,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                     "{pack-nr}", str(batt_pack_nr + 1)
                 )
 
-                async def readPreparation(
+                async def read_preparation(
                     old_data: Any, key_prefix: str = key_prefix, batt_nr: int = batt_nr, batt_pack_nr: int = batt_pack_nr
                 ) -> Any:
                     if not await battery_config.select_battery(hub, batt_nr, batt_pack_nr):
                         return False
                     return await battery_config.check_battery_on_start(hub, old_data, key_prefix, batt_nr, batt_pack_nr)
 
-                async def readFollowUpBattery(
+                async def read_follow_up_battery(
                     old_data: Any,
                     new_data: Any,
                     key_prefix: str = key_prefix,
@@ -303,21 +306,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                             )
                     return True
 
-                entityToList(
+                entity_to_list(
                     hub,
                     hub_name,
                     entities,
+                    internal_entities,
                     initial_groups,
-                    computedRegs,
+                    computed_regs,
                     device_info_battery,
                     battery_config.battery_sensor_type,
                     "",  # entity names never carry the pack prefix — the battery device name provides it
                     key_prefix,
-                    readPreparation,
-                    readFollowUpBattery,
+                    read_preparation,
+                    read_follow_up_battery,
                 )
 
-    hub.computedSensors = computedRegs
+    hub.sensorEntites = internal_entities
+    hub.computedSensors = computed_regs
     async_add_entities(entities)
     # now the groups are available
     hub.rebuild_blocks(initial_groups)  # , computedRegs) # first time call
@@ -387,16 +392,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                         sensor = dashboard_entities.get(key) or hub.sensorEntities.get(key)
                         if sensor is None:
                             created_entities: list[SensorEntity] = []
-                            entityToListSingle(
+                            entity_to_list_single(
                                 hub,
                                 energy_dashboard_platform_name,
                                 created_entities,
+                                hub.sensorEntites,
                                 initial_groups,
                                 hub.computedSensors,
                                 hub.device_info,
                                 description,
                                 None,
-                                readFollowUp,
+                                read_follow_up,
                             )
                             if not created_entities:
                                 continue
@@ -992,10 +998,11 @@ class DailyDeltaEnergySensor(SolaXModbusSensor, RestoreEntity):
         return self._attr_extra_state_attributes or {}
 
 
-def entityToList(
+def entity_to_list(
     hub: Any,
     hub_name: str,
     entities: list[SensorEntity],
+    internal_entities: list[SensorEntity],
     groups: dict[Any, Any],
     computedRegs: dict[Any, Any],
     device_info: DeviceInfo,
@@ -1019,10 +1026,11 @@ def entityToList(
                         newdescr = replace(newdescr, key=key_prefix + newdescr.key.replace("{}", str(serie_value + 1)))
                     if isinstance(sensor_description.register, int):
                         newdescr = replace(newdescr, register=sensor_description.register + serie_value)
-                    entityToListSingle(
+                    entity_to_list_single(
                         hub,
                         hub_name,
                         entities,
+                        internal_entities,
                         groups,
                         computedRegs,
                         device_info,
@@ -1040,19 +1048,31 @@ def entityToList(
 
                 if isinstance(newdescr.key, str):
                     newdescr = replace(newdescr, key=key_prefix + newdescr.key)
-                entityToListSingle(hub, hub_name, entities, groups, computedRegs, device_info, newdescr, readPreparation, readFollowUp)
+                entity_to_list_single(
+                    hub,
+                    hub_name,
+                    entities,
+                    internal_entities,
+                    groups,
+                    computedRegs,
+                    device_info,
+                    newdescr,
+                    readPreparation,
+                    readFollowUp,
+                )
 
 
-def entityToListSingle(
+def entity_to_list_single(
     hub: Any,
     hub_name: str,
     entities: list[SensorEntity],
+    internal_entities: list[SensorEntity],
     groups: dict[Any, Any],
-    computedRegs: dict[Any, Any],
+    computed_regs: dict[Any, Any],
     device_info: DeviceInfo,
     newdescr: BaseModbusSensorEntityDescription,
-    readPreparation: Any,
-    readFollowUp: Any,
+    read_preparation: Any,
+    read_follow_up: Any,
 ) -> None:  # noqa: D103
     if newdescr.read_scale_exceptions:
         for (
@@ -1105,13 +1125,15 @@ def entityToListSingle(
     # internal sensors are only used for polling values for selects, etc
     if not getattr(newdescr, "internal", None):
         entities.append(sensor)
+    else:
+        internal_entities.append(sensor)
     if newdescr.sleepmode == SLEEPMODE_NONE:
         hub.sleepnone.append(newdescr.key)
     if newdescr.sleepmode == SLEEPMODE_ZERO:
         hub.sleepzero.append(newdescr.key)
     if newdescr.register < 0:  # entity without modbus address
         if newdescr.value_function and newdescr.internal:
-            computedRegs[newdescr.key] = newdescr
+            computed_regs[newdescr.key] = newdescr
         elif not newdescr.value_function and is_entity_enabled(hub._hass, hub, newdescr, use_default=True, platform_name=hub_name):
             _LOGGER.warning("%s: entity without modbus register address and without value_function found: %s", hub_name, newdescr.key)
     else:
@@ -1119,35 +1141,35 @@ def entityToListSingle(
         interval_group = groups.setdefault(hub.scan_group(sensor), empty_input_interval_group_lambda())
         device_group_key = hub.device_group_key(device_info)
         device_group = interval_group.device_groups.setdefault(device_group_key, empty_input_device_group_lambda())
-        holdingRegs = device_group.holdingRegs
-        inputRegs = device_group.inputRegs
-        device_group.readPreparation = readPreparation
-        device_group.readFollowUp = readFollowUp
+        holding_regs = device_group.holdingRegs
+        input_regs = device_group.inputRegs
+        device_group.readPreparation = read_preparation
+        device_group.readFollowUp = read_follow_up
 
         if newdescr.register_type == REG_HOLDING:
-            if newdescr.register in holdingRegs:  # duplicate or 2 bytes in one register ?
+            if newdescr.register in holding_regs:  # duplicate or 2 bytes in one register ?
                 if newdescr.register_data_type in (
                     REGISTER_U8H,
                     REGISTER_U8L,
-                ) and holdingRegs[newdescr.register].register_data_type in (
+                ) and holding_regs[newdescr.register].register_data_type in (
                     REGISTER_U8H,
                     REGISTER_U8L,
                 ):
-                    first = holdingRegs[newdescr.register]
-                    holdingRegs[newdescr.register] = {first.register_data_type: first, newdescr.register_data_type: newdescr}
+                    first = holding_regs[newdescr.register]
+                    holding_regs[newdescr.register] = {first.register_data_type: first, newdescr.register_data_type: newdescr}
                 else:
                     # Allow duplicate BMS registers (0x9000-0x9FFF): dynamically
                     # switched via BMS_Inquire per battery string (issue #1815)
                     if not (0x9000 <= newdescr.register <= 0x9FFF):
                         _LOGGER.warning("%s: holding register already used: 0x%x %s", hub_name, newdescr.register, newdescr.key)
             else:
-                holdingRegs[newdescr.register] = newdescr
+                holding_regs[newdescr.register] = newdescr
         elif newdescr.register_type == REG_INPUT:
-            if newdescr.register in inputRegs:  # duplicate or 2 bytes in one register ?
-                first = inputRegs[newdescr.register]
-                inputRegs[newdescr.register] = {first.register_data_type: first, newdescr.register_data_type: newdescr}
+            if newdescr.register in input_regs:  # duplicate or 2 bytes in one register ?
+                first = input_regs[newdescr.register]
+                input_regs[newdescr.register] = {first.register_data_type: first, newdescr.register_data_type: newdescr}
                 _LOGGER.warning("%s: input register already declared: 0x%x %s", hub_name, newdescr.register, newdescr.key)
             else:
-                inputRegs[newdescr.register] = newdescr
+                input_regs[newdescr.register] = newdescr
         else:
             _LOGGER.warning("%s: entity declaration without register_type found: %s", hub_name, newdescr.key)
