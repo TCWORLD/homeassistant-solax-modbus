@@ -3,7 +3,6 @@
 import asyncio
 
 # import importlib.util, sys
-import importlib
 import json
 import logging
 import math
@@ -38,7 +37,7 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -130,6 +129,7 @@ from .const import (
     PollOutcome,
     descriptor_optional_depends,
     is_inputless_computed_sensor,
+    load_plugin,
     matches_active_when,
 )
 from .core_modbus import async_prepare_core_connection, configured_core_connection
@@ -340,14 +340,6 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
     return True
 
 
-def _load_plugin(plugin_name: str) -> ModuleType:
-    _LOGGER.info("trying to load plugin - plugin_name: %s", plugin_name)
-    plugin = importlib.import_module(f".plugin_{plugin_name}", "custom_components.solax_modbus")
-    if not plugin:
-        _LOGGER.error("Could not import plugin with name: %s", plugin_name)
-    return plugin
-
-
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up a SolaX modbus."""
     options = dict(entry.options)
@@ -415,7 +407,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # ================== dynamically load desired plugin =======================================================
 
-    plugin = await hass.async_add_executor_job(_load_plugin, plugin_name)
+    _LOGGER.info("config entry selects plugin: %s", plugin_name)
+    try:
+        plugin = await hass.async_add_executor_job(load_plugin, plugin_name)
+    except Exception as err:
+        raise ConfigEntryError(f"failed to load plugin '{plugin_name}'") from err
 
     # ====================== end of dynamic load ==============================================================
 

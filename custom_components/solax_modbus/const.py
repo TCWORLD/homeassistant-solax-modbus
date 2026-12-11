@@ -1,3 +1,4 @@
+import importlib
 import logging
 import pathlib
 from collections.abc import Awaitable, Callable, Sequence
@@ -5,6 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
+from types import ModuleType
 from typing import Any, Self
 
 from homeassistant.components.button import ButtonEntityDescription
@@ -15,6 +17,7 @@ from homeassistant.components.switch import SwitchEntityDescription
 from homeassistant.components.time import TimeEntityDescription
 from homeassistant.const import CONF_SCAN_INTERVAL, UnitOfPower
 from homeassistant.const import UnitOfReactivePower as UnitOfReactivePower  # Re-export for the inverter plugins.
+from homeassistant.core import HomeAssistant
 
 # ================================= Definitions for config_flow ==========================================================
 
@@ -230,6 +233,24 @@ class plugin_base:
     def getHardwareVersion(self, new_data: dict[str, Any]) -> str | None:
         """Get hardware version from data dictionary."""
         return None
+
+
+def load_plugin(plugin_name: str) -> ModuleType:
+    _LOGGER.debug("trying to load plugin - plugin_name: %s", plugin_name)
+    plugin = importlib.import_module(f".plugin_{plugin_name}", "custom_components.solax_modbus")
+    if not plugin:
+        _LOGGER.error("Could not import plugin with name: %s", plugin_name)
+    return plugin
+
+
+async def safe_load_plugin(hass: HomeAssistant, plugin_name: str | None) -> ModuleType | None:
+    if not plugin_name:
+        return None
+    try:
+        plugin = await hass.async_add_executor_job(load_plugin, plugin_name)
+    except Exception:
+        return None
+    return plugin
 
 
 # =================================== base class for sensor entity descriptions =========================================

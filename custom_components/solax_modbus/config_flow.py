@@ -1,5 +1,4 @@
 import glob
-import importlib
 import ipaddress
 import logging
 import re
@@ -86,6 +85,8 @@ from .const import (
     DEFAULT_TIME_OUT,
     DOMAIN,
     PLUGIN_PATH,
+    load_plugin,
+    safe_load_plugin,
 )
 from .core_modbus import supports_core_units
 
@@ -326,7 +327,7 @@ async def _validate_host(handler: SchemaCommonFlowHandler, user_input: Any) -> A
     _LOGGER.info("validating host: returning data: %s", user_input)
 
     pluginconf_name = handler.options[CONF_PLUGIN]
-    plugin = await handler.parent_handler.hass.async_add_executor_job(_load_plugin, pluginconf_name)
+    plugin = await handler.parent_handler.hass.async_add_executor_job(load_plugin, pluginconf_name)
     user_input["support-battery"] = plugin.plugin_instance.BATTERY_CONFIG is not None
 
     return user_input
@@ -346,7 +347,7 @@ async def _validate_core_modbus_hub(handler: SchemaCommonFlowHandler, user_input
 
 async def _validate_core_serial(handler: SchemaCommonFlowHandler, user_input: Any) -> Any:
     """Expose supported per-pack configuration for a new shared serial link."""
-    plugin = await handler.parent_handler.hass.async_add_executor_job(_load_plugin, handler.options[CONF_PLUGIN])
+    plugin = await handler.parent_handler.hass.async_add_executor_job(load_plugin, handler.options[CONF_PLUGIN])
     user_input["support-battery"] = plugin.plugin_instance.BATTERY_CONFIG is not None
     return user_input
 
@@ -392,24 +393,6 @@ async def _duplicate_inverter_schema(handler: SchemaCommonFlowHandler) -> vol.Sc
 ENTITY_TYPE_ATTRIBUTES = ("SENSOR_TYPES", "NUMBER_TYPES", "SELECT_TYPES", "SWITCH_TYPES", "TIME_TYPES", "BUTTON_TYPES")
 
 
-def _load_plugin(plugin_name: str) -> ModuleType:
-    _LOGGER.debug("trying to load plugin - plugin_name: %s", plugin_name)
-    plugin = importlib.import_module(f".plugin_{plugin_name}", "custom_components.solax_modbus")
-    if not plugin:
-        _LOGGER.error("Could not import plugin with name: %s", plugin_name)
-    return plugin
-
-
-async def _safe_load_plugin(handler: SchemaCommonFlowHandler, plugin_name: str | None) -> ModuleType | None:
-    if not plugin_name:
-        return None
-    try:
-        plugin = await handler.parent_handler.hass.async_add_executor_job(_load_plugin, plugin_name)
-    except Exception:
-        return None
-    return plugin
-
-
 def _plugin_uses_feature_flag(plugin: ModuleType, flag_name: str) -> bool:
     """Return whether a plugin declares any entity gated by the named allowedtypes flag."""
     flag = getattr(plugin, flag_name, None)
@@ -444,7 +427,7 @@ def _plugin_supports_device_group(plugin: ModuleType, group: str) -> bool:
 async def _option_schema(handler: SchemaCommonFlowHandler) -> vol.Schema:
     """Options schema without the feature switches the selected plugin does not implement."""
     plugin_name = handler.options.get(CONF_PLUGIN)
-    plugin = await _safe_load_plugin(handler, plugin_name)
+    plugin = await safe_load_plugin(handler.parent_handler.hass, plugin_name)
     hidden: set[str] = set()
     if plugin is not None:
         for option, group in ((CONF_READ_DCB, "dry_contact"), (CONF_READ_GEN, "external_generator")):
