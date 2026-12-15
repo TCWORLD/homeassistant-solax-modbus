@@ -11,6 +11,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
+    COMMON_UNRECORDED_STATE_ATTRS,
     CONF_MODBUS_ADDR,
     DEFAULT_MODBUS_ADDR,
     DOMAIN,
@@ -18,6 +19,7 @@ from .const import (
     WRITE_MULTISINGLE_MODBUS,
     WRITE_SINGLE_MODBUS,
     BaseModbusTimeEntityDescription,
+    common_state_attrs,
     matches_active_when,
     matches_modbus_protocol,
 )
@@ -68,6 +70,7 @@ class SolaXModbusTimeEntity(TimeEntity):
     """Representation of an SolaX Modbus time entity."""
 
     _attr_has_entity_name = True
+    _unrecorded_attributes = frozenset(COMMON_UNRECORDED_STATE_ATTRS)
     entity_description: BaseModbusTimeEntityDescription
 
     def __init__(
@@ -93,6 +96,7 @@ class SolaXModbusTimeEntity(TimeEntity):
         self._attr_native_value = None
         # wordcount for separate register format (e.g., hours and minutes in adjacent registers)
         self._wordcount = getattr(time_info, "wordcount", None) or 1
+        self._attr_extra_state_attributes = common_state_attrs(time_info, self._hub)
 
     async def async_added_to_hass(self) -> None:
         """Register callbacks."""

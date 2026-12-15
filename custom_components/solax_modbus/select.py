@@ -15,6 +15,7 @@ from homeassistant.util.unit_conversion import PowerConverter
 
 from .const import (
     BUTTONREPEAT_FIRST,
+    COMMON_UNRECORDED_STATE_ATTRS,
     CONF_MODBUS_ADDR,
     DEFAULT_MODBUS_ADDR,
     DOMAIN,
@@ -23,6 +24,7 @@ from .const import (
     WRITE_SINGLE_MODBUS,
     BaseModbusSelectEntityDescription,
     autorepeat_set,
+    common_state_attrs,
     matches_active_when,
     matches_modbus_protocol,
 )
@@ -106,6 +108,7 @@ class SolaXModbusSelect(SelectEntity):
     """Representation of an SolaX Modbus select."""
 
     _attr_has_entity_name = True
+    _unrecorded_attributes = frozenset(COMMON_UNRECORDED_STATE_ATTRS)
     entity_description: BaseModbusSelectEntityDescription
 
     def __init__(
@@ -129,6 +132,7 @@ class SolaXModbusSelect(SelectEntity):
         self.entity_description = select_info
         self._attr_options = list(select_info.option_dict.values()) if select_info.option_dict else []
         self._write_method = select_info.write_method
+        self._attr_extra_state_attributes = common_state_attrs(select_info, self._hub)
 
     async def async_added_to_hass(self) -> None:
         """Register callbacks."""

@@ -11,6 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
     BUTTONREPEAT_FIRST,
+    COMMON_UNRECORDED_STATE_ATTRS,
     CONF_MODBUS_ADDR,
     DEFAULT_MODBUS_ADDR,
     DOMAIN,
@@ -19,6 +20,7 @@ from .const import (
     WRITE_SINGLE_MODBUS,
     BaseModbusButtonEntityDescription,
     autorepeat_set,
+    common_state_attrs,
     matches_modbus_protocol,
 )
 
@@ -77,6 +79,7 @@ class SolaXModbusButton(ButtonEntity):
     """Representation of an SolaX Modbus button."""
 
     _attr_has_entity_name = True
+    _unrecorded_attributes = frozenset(COMMON_UNRECORDED_STATE_ATTRS)
 
     def __init__(
         self,
@@ -100,6 +103,7 @@ class SolaXModbusButton(ButtonEntity):
         self._attr_icon = button_info.icon
         self._attr_entity_category = button_info.entity_category
         self._write_method = button_info.write_method
+        self._attr_extra_state_attributes = common_state_attrs(button_info, self._hub)
 
     @property
     def name(self) -> str:

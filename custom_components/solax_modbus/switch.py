@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import (
+    COMMON_UNRECORDED_STATE_ATTRS,
     CONF_MODBUS_ADDR,
     DEBOUNCE_TIME,
     DEFAULT_MODBUS_ADDR,
@@ -19,6 +20,7 @@ from .const import (
     WRITE_DATA_LOCAL,
     WRITE_MULTISINGLE_MODBUS,
     BaseModbusSwitchEntityDescription,
+    common_state_attrs,
     matches_active_when,
     matches_modbus_protocol,
 )
@@ -118,6 +120,7 @@ class SolaXModbusSwitch(SwitchEntity, RestoreEntity):
     """Representation of an SolaX Modbus switch."""
 
     _attr_has_entity_name = True
+    _unrecorded_attributes = frozenset(COMMON_UNRECORDED_STATE_ATTRS)
     entity_description: BaseModbusSwitchEntityDescription
 
     def __init__(
@@ -144,6 +147,7 @@ class SolaXModbusSwitch(SwitchEntity, RestoreEntity):
         self._bit = switch_info.register_bit if switch_info.register_bit is not None else 0
         self._value_function = switch_info.value_function
         self._last_command_time: datetime | None = None  # Tracks last user action
+        self._attr_extra_state_attributes = common_state_attrs(switch_info, self._hub)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""

@@ -19,6 +19,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 
 from .const import (
+    COMMON_UNRECORDED_STATE_ATTRS,
     CONF_READ_BATTERY,
     DOMAIN,
     INVERTER_IDENT,
@@ -29,6 +30,7 @@ from .const import (
     SLEEPMODE_NONE,
     SLEEPMODE_ZERO,
     BaseModbusSensorEntityDescription,
+    common_state_attrs,
     descriptor_optional_depends,
     is_inputless_computed_sensor,
     matches_modbus_protocol,
@@ -72,6 +74,18 @@ COMMUNICATION_SENSOR_TYPES: list[BaseModbusSensorEntityDescription] = [
 ]
 
 COMMUNICATION_SENSOR_KEYS = {description.key for description in COMMUNICATION_SENSOR_TYPES}
+
+
+ED_UNRECORDED_STATE_ATTRS = {
+    "ed_mapping_present",
+    "ed_target_key",
+    "ed_source_key",
+    "ed_source_key_pm",
+    "ed_use_riemann_sum",
+    "ed_needs_aggregation",
+    "ed_skip_pm_individuals",
+    "ed_source_hub",
+}
 
 
 def _energy_dashboard_mapping_attrs(description: Any, hub: Any) -> dict[str, Any]:
@@ -456,6 +470,7 @@ class SolaXModbusSensor(SensorEntity):
     """Representation of an SolaX Modbus sensor."""
 
     _attr_has_entity_name = True
+    _unrecorded_attributes = frozenset(COMMON_UNRECORDED_STATE_ATTRS | ED_UNRECORDED_STATE_ATTRS)
 
     def __init__(
         self,
@@ -473,7 +488,6 @@ class SolaXModbusSensor(SensorEntity):
         self._energy_dashboard_active = True
         self._computed_available = True
         self._cancel_computed_expiry: Any = None
-        self._attr_extra_state_attributes = _energy_dashboard_mapping_attrs(self.entity_description, self._hub)
         scale = description.scale
         if description.native_unit_of_measurement is not None:
             # If we have a unit of measuremed, determine whether a suggested display precision
@@ -496,6 +510,14 @@ class SolaXModbusSensor(SensorEntity):
             # non-numeric device class (e.g. Growatt eps_set_voltage in V).
             self._attr_options = list(scale.values())
             self._attr_device_class = SensorDeviceClass.ENUM
+        self._base_update_extra_state_attrs()
+
+    def _base_update_extra_state_attrs(self) -> None:
+        # Updates the extra state attributes, returning a list of those which do not
+        # need to be saved to the recorded database.
+        base_attrs = common_state_attrs(self.entity_description, self._hub)
+        ed_attrs = _energy_dashboard_mapping_attrs(self.entity_description, self._hub)
+        self._attr_extra_state_attributes = base_attrs | ed_attrs
 
     @callback
     def set_energy_dashboard_active(self, active: bool) -> None:
@@ -568,7 +590,7 @@ class SolaXModbusSensor(SensorEntity):
                 # Only accepted computations publish this callback. A failed poll
                 # cannot renew the lease; a timer also handles complete poll silence.
                 self._cancel_computed_expiry = async_call_later(self.hass, remaining_age, self._expire_computed)
-        self._attr_extra_state_attributes = _energy_dashboard_mapping_attrs(self.entity_description, self._hub)
+        self._base_update_extra_state_attrs()
         self.async_write_ha_state()
 
     @callback
@@ -682,7 +704,11 @@ class RiemannSumEnergySensor(SolaXModbusSensor, RestoreEntity):
         self._last_source_key: str | None = None
         self._last_source_hub: Any = None
         self._last_reset_date: date = dt_util.now().date()
-        self._attr_extra_state_attributes = self._riemann_extra_attrs()
+        self._riemann_update_extra_state_attrs()
+
+    def _riemann_update_extra_state_attrs(self) -> None:
+        if self._last_reset_date:
+            self._attr_extra_state_attributes["last_reset_date"] = self._last_reset_date.isoformat()
 
     def _energy_dashboard_reactivated(self) -> None:
         """Avoid integrating the time while the dashboard entity was inactive."""
@@ -702,12 +728,6 @@ class RiemannSumEnergySensor(SolaXModbusSensor, RestoreEntity):
         """Preserve the total but never integrate across a missing-data gap."""
         self._energy_dashboard_reactivated()
         super()._expire_computed(_now)
-
-    def _riemann_extra_attrs(self) -> dict[str, Any]:
-        attrs = _energy_dashboard_mapping_attrs(self.entity_description, self._hub)
-        if self._last_reset_date:
-            attrs["last_reset_date"] = self._last_reset_date.isoformat()
-        return attrs
 
     @property
     def extra_restore_state_data(self) -> RiemannExtraStoredData:
@@ -744,7 +764,7 @@ class RiemannSumEnergySensor(SolaXModbusSensor, RestoreEntity):
                 self._last_reset_date = date.fromisoformat(reset_date)
             except (TypeError, ValueError):
                 self._last_reset_date = dt_util.now().date()
-        self._attr_extra_state_attributes = self._riemann_extra_attrs()
+        self._riemann_update_extra_state_attrs()
 
         hub_name = getattr(self._hub, "_name", None)
         if hub_name and get_debug_setting(
@@ -763,7 +783,7 @@ class RiemannSumEnergySensor(SolaXModbusSensor, RestoreEntity):
             from .energy_dashboard import RIEMANN_ROUND_DIGITS
 
             self._hub.data[self.entity_description.key] = round(self._total_energy, RIEMANN_ROUND_DIGITS)
-            self._attr_extra_state_attributes = self._riemann_extra_attrs()
+            self._riemann_update_extra_state_attrs()
             self.async_write_ha_state()
 
         # Register with hub
@@ -839,7 +859,7 @@ class RiemannSumEnergySensor(SolaXModbusSensor, RestoreEntity):
             self._last_power_value = filtered_power
             self._last_update_time = current_time
             self._hub.data[self.entity_description.key] = round(self._total_energy, RIEMANN_ROUND_DIGITS)
-            self._attr_extra_state_attributes = self._riemann_extra_attrs()
+            self._riemann_update_extra_state_attrs()
             self.async_write_ha_state()
             return
 
@@ -859,7 +879,7 @@ class RiemannSumEnergySensor(SolaXModbusSensor, RestoreEntity):
 
         # Round result and store in hub.data (so native_value property works)
         self._hub.data[self.entity_description.key] = round(self._total_energy, RIEMANN_ROUND_DIGITS)
-        self._attr_extra_state_attributes = self._riemann_extra_attrs()
+        self._riemann_update_extra_state_attrs()
 
         # Update state
         self.async_write_ha_state()
@@ -889,6 +909,8 @@ class RiemannSumEnergySensor(SolaXModbusSensor, RestoreEntity):
 class DailyDeltaEnergySensor(SolaXModbusSensor, RestoreEntity):
     """Daily energy sensor calculated from a cumulative total register."""
 
+    _unrecorded_attributes = frozenset({"daily_delta_source_key"} | SolaXModbusSensor._unrecorded_attributes)
+
     def __init__(
         self,
         platform_name: str,
@@ -902,17 +924,14 @@ class DailyDeltaEnergySensor(SolaXModbusSensor, RestoreEntity):
         self._baseline: float | None = None
         self._last_total: float | None = None
         self._last_reset_date: date = dt_util.now().date()
-        self._attr_extra_state_attributes = self._daily_delta_extra_attrs()
 
-    def _daily_delta_extra_attrs(self) -> dict[str, Any]:
-        attrs = _energy_dashboard_mapping_attrs(self.entity_description, self._hub)
-        attrs["daily_delta_source_key"] = self._source_key
-        attrs["last_reset_date"] = self._last_reset_date.isoformat()
+    def _delta_update_extra_state_attrs(self) -> None:
+        self._attr_extra_state_attributes["daily_delta_source_key"] = self._source_key
+        self._attr_extra_state_attributes["last_reset_date"] = self._last_reset_date.isoformat()
         if self._baseline is not None:
-            attrs["daily_delta_baseline"] = self._baseline
+            self._attr_extra_state_attributes["daily_delta_baseline"] = self._baseline
         if self._last_total is not None:
-            attrs["daily_delta_last_total"] = self._last_total
-        return attrs
+            self._attr_extra_state_attributes["daily_delta_last_total"] = self._last_total
 
     async def async_added_to_hass(self) -> None:
         """Register callbacks and restore the daily baseline."""
@@ -976,7 +995,7 @@ class DailyDeltaEnergySensor(SolaXModbusSensor, RestoreEntity):
         self._last_total = current_total
         rounded = round(daily_delta, getattr(self.entity_description, "rounding", 3) or 3)
         self._hub.data[self.entity_description.key] = rounded
-        self._attr_extra_state_attributes = self._daily_delta_extra_attrs()
+        self._delta_update_extra_state_attrs()
         self.async_write_ha_state()
 
     @property

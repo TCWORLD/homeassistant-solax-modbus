@@ -13,6 +13,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
+    COMMON_UNRECORDED_STATE_ATTRS,
     CONF_MODBUS_ADDR,
     DEFAULT_MODBUS_ADDR,
     DOMAIN,
@@ -23,6 +24,7 @@ from .const import (
     WRITE_MULTISINGLE_MODBUS,
     WRITE_SINGLE_MODBUS,
     BaseModbusNumberEntityDescription,
+    common_state_attrs,
     matches_active_when,
     matches_modbus_protocol,
 )
@@ -124,6 +126,7 @@ class SolaXModbusNumber(NumberEntity):
     """Representation of an SolaX Modbus number."""
 
     _attr_has_entity_name = True
+    _unrecorded_attributes = frozenset(COMMON_UNRECORDED_STATE_ATTRS)
     entity_description: BaseModbusNumberEntityDescription
 
     def __init__(
@@ -178,6 +181,7 @@ class SolaXModbusNumber(NumberEntity):
         if number_info.display_as_box:
             # Force box mode for specified entities
             self._attr_mode = NumberMode.BOX
+        self._attr_extra_state_attributes = common_state_attrs(number_info, self._hub)
 
     async def async_added_to_hass(self) -> None:
         """Register callbacks."""

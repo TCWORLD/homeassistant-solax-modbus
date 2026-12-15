@@ -15,6 +15,7 @@ from homeassistant.components.switch import SwitchEntityDescription
 from homeassistant.components.time import TimeEntityDescription
 from homeassistant.const import CONF_SCAN_INTERVAL, UnitOfPower
 from homeassistant.const import UnitOfReactivePower as UnitOfReactivePower  # Re-export for the inverter plugins.
+from homeassistant.helpers.entity import EntityDescription
 
 # ================================= Definitions for config_flow ==========================================================
 
@@ -515,6 +516,14 @@ def matches_modbus_protocol(hub: Any, description: Any) -> bool:
     if max_version is not None and version > max_version:
         return False
     return True
+
+
+COMMON_UNRECORDED_STATE_ATTRS = {"entity_key"}
+
+
+def common_state_attrs(description: EntityDescription, hub: Any) -> dict[str, Any]:
+    """Return a list of common extra state attributes, and unrecorded attribute names"""
+    return {"entity_key": description.key}
 
 
 # ========================= autorepeat aux functions to be used on hub.data dictionary ===============================
