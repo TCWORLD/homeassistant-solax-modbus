@@ -2281,7 +2281,7 @@ SELECT_TYPES = [
     ),
     GrowattModbusSelectEntityDescription(
         name="Allow AC charging",
-        key="allow_ac_charging",
+        key="vpp_allow_ac_charging",
         register=30410,
         register_data_type=REGISTER_U16,
         option_dict={
@@ -10126,7 +10126,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         internal=True,
     ),
     GrowattModbusSensorEntityDescription(
-        key="allow_ac_charging",
+        key="vpp_allow_ac_charging",
         register=30410,
         register_data_type=REGISTER_U8L,
         scale={
