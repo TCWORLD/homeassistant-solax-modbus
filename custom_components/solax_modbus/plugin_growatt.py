@@ -98,7 +98,7 @@ MPPT8 = 0x200000
 MPPT10 = 0x400000
 ALL_MPPT_GROUP = MPPT3 | MPPT4 | MPPT6 | MPPT8 | MPPT10
 
-# Select the BMS1 module 1 input-register layout for confirmed inverter families.
+# Select the BMS 1 module 1 input-register layout for confirmed inverter families.
 # AL1 also uses this layout with ARK batteries; it is not specific to APX batteries.
 APX_BMS_INPUT = 0x800000
 # TSS units use the BDC1 input block for the aggregate battery sensors.
@@ -7285,7 +7285,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         entity_registry_enabled_default=False,
         icon="mdi:battery-heart",
     ),
-    ### BMS1 1 Modules ###
+    ### BMS 1 Modules ###
     GrowattModbusSensorEntityDescription(
         name="BMS 1 Module 1 Status",
         key="bms_1_module_1_status",
@@ -10761,7 +10761,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         icon="mdi:battery",
     ),
     GrowattModbusSensorEntityDescription(
-        name="Today's Battery BMS1 Charge",
+        name="BMS 1 Today's Battery Charge",
         key="todays_battery_bms1_charge",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -10777,7 +10777,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         modbus_min=205,
     ),
     GrowattModbusSensorEntityDescription(
-        name="Total Battery BMS1 Charge",
+        name="BMS 1 Total Battery Charge",
         key="total_battery_bms1_charge",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -10793,7 +10793,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         modbus_min=205,
     ),
     GrowattModbusSensorEntityDescription(
-        name="Today's Battery BMS1 Discharge",
+        name="BMS 1 Today's Battery Discharge",
         key="todays_battery_bms1_discharge",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -10809,7 +10809,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         modbus_min=205,
     ),
     GrowattModbusSensorEntityDescription(
-        name="Total Battery BMS1 Discharge",
+        name="BMS 1 Total Battery Discharge",
         key="total_battery_bms1_discharge",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -10825,7 +10825,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         modbus_min=205,
     ),
     GrowattModbusSensorEntityDescription(
-        name="Battery Max Charge Power BMS1",
+        name="BMS 1 Battery Max Charge Power",
         key="battery_max_charge_power_bms1",
         native_unit_of_measurement=UnitOfPower.WATT,
         device_class=SensorDeviceClass.POWER,
@@ -10842,7 +10842,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         modbus_min=205,
     ),
     GrowattModbusSensorEntityDescription(
-        name="Battery Max Discharge Power BMS1",
+        name="BMS 1 Battery Max Discharge Power",
         key="battery_max_discharge_power_bms1",
         native_unit_of_measurement=UnitOfPower.WATT,
         device_class=SensorDeviceClass.POWER,
@@ -10860,7 +10860,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         modbus_min=205,
     ),
     GrowattModbusSensorEntityDescription(
-        name="Battery Voltage BMS1",
+        name="BMS 1 Battery Voltage",
         key="battery_voltage_bms1",
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
@@ -10876,7 +10876,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         modbus_min=205,
     ),
     GrowattModbusSensorEntityDescription(
-        name="Battery Current BMS1",
+        name="BMS 1 Battery Current",
         key="battery_current_bms1",
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
         device_class=SensorDeviceClass.CURRENT,
@@ -10893,7 +10893,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         icon="mdi:current-dc",
     ),
     GrowattModbusSensorEntityDescription(
-        name="Battery SOC BMS1",
+        name="BMS 1 Battery SOC",
         key="battery_soc_bms1",
         native_unit_of_measurement=PERCENTAGE,
         device_class=SensorDeviceClass.BATTERY,
@@ -10907,7 +10907,7 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         modbus_min=205,
     ),
     GrowattModbusSensorEntityDescription(
-        name="Battery SOH BMS1",
+        name="BMS 1 Battery SOH",
         key="battery_soh_bms1",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
