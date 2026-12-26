@@ -1128,7 +1128,6 @@ NUMBER_TYPES = [
         scale=0.1,
         register_data_type=REGISTER_U16,
         fmt="i",
-        entity_registry_enabled_default=True,
         allowedtypes=HYBRID | GEN4,
         write_method=WRITE_SINGLE_MODBUS,
         icon="mdi:battery",
@@ -1146,7 +1145,6 @@ NUMBER_TYPES = [
         scale=0.1,
         register_data_type=REGISTER_U16,
         fmt="i",
-        entity_registry_enabled_default=True,
         allowedtypes=HYBRID | GEN4,
         write_method=WRITE_SINGLE_MODBUS,
         icon="mdi:battery",
@@ -1163,7 +1161,6 @@ NUMBER_TYPES = [
         fmt="i",
         write_method=WRITE_SINGLE_MODBUS,
         register_data_type=REGISTER_U16,
-        entity_registry_enabled_default=True,
         entity_category=EntityCategory.CONFIG,
         allowedtypes=HYBRID | GEN4,
         icon="mdi:battery",
@@ -1262,7 +1259,6 @@ NUMBER_TYPES = [
         allowedtypes=VPP,
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
-        entity_registry_enabled_default=True,
         icon="mdi:transmission-tower-export",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1280,7 +1276,6 @@ NUMBER_TYPES = [
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:transmission-tower-off",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1300,7 +1295,6 @@ NUMBER_TYPES = [
         allowedtypes=HYBRID | VPP,
         write_method=WRITE_SINGLE_MODBUS,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-charging-high",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1320,7 +1314,6 @@ NUMBER_TYPES = [
         allowedtypes=HYBRID | VPP,
         write_method=WRITE_SINGLE_MODBUS,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-charging-high",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1338,7 +1331,6 @@ NUMBER_TYPES = [
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-lock",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1356,7 +1348,6 @@ NUMBER_TYPES = [
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-arrow-up",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1374,7 +1365,6 @@ NUMBER_TYPES = [
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-arrow-down",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1392,7 +1382,6 @@ NUMBER_TYPES = [
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-arrow-down",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1407,7 +1396,6 @@ NUMBER_TYPES = [
         device_group="vpp",
         allowedtypes=VPP,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-clock",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1422,7 +1410,6 @@ NUMBER_TYPES = [
         device_group="vpp",
         allowedtypes=VPP,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-sync",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1438,7 +1425,6 @@ NUMBER_TYPES = [
         allowedtypes=VPP,
         modbus_min=205,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-sync",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1454,7 +1440,6 @@ NUMBER_TYPES = [
         allowedtypes=VPP,
         modbus_min=205,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-sync",
     ),
     GrowattModbusNumberEntityDescription(
@@ -1472,7 +1457,6 @@ NUMBER_TYPES = [
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-arrow-down",
     ),
 ]
@@ -2186,7 +2170,6 @@ SELECT_TYPES = [
         device_group="vpp",
         allowedtypes=VPP,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:dip-switch",
     ),
     GrowattModbusSelectEntityDescription(
@@ -2203,7 +2186,6 @@ SELECT_TYPES = [
         allowedtypes=VPP,
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
-        entity_registry_enabled_default=True,
         icon="mdi:transmission-tower-export",
     ),
     GrowattModbusSelectEntityDescription(
@@ -2218,7 +2200,6 @@ SELECT_TYPES = [
         allowedtypes=VPP,
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
-        entity_registry_enabled_default=True,
         icon="mdi:chart-bell-curve-cumulative",
     ),
     GrowattModbusSelectEntityDescription(
@@ -2240,7 +2221,6 @@ SELECT_TYPES = [
         allowedtypes=VPP,
         modbus_min=205,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:run",
     ),
     GrowattModbusSelectEntityDescription(
@@ -2262,7 +2242,6 @@ SELECT_TYPES = [
         allowedtypes=VPP,
         modbus_min=205,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:run",
     ),
     GrowattModbusSelectEntityDescription(
@@ -2276,7 +2255,6 @@ SELECT_TYPES = [
         device_group="vpp",
         allowedtypes=VPP,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:dip-switch",
     ),
     GrowattModbusSelectEntityDescription(
@@ -2290,7 +2268,6 @@ SELECT_TYPES = [
         },
         device_group="vpp",
         allowedtypes=HYBRID | VPP,
-        entity_registry_enabled_default=True,
         icon="mdi:dip-switch",
     ),
     GrowattModbusSelectEntityDescription(
@@ -2303,7 +2280,6 @@ SELECT_TYPES = [
         allowedtypes=VPP,
         modbus_min=205,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:clock-check",
     ),
     GrowattModbusSelectEntityDescription(
@@ -2316,7 +2292,6 @@ SELECT_TYPES = [
         modbus_min=205,
         write_method=WRITE_SINGLE_MODBUS,
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-clock",
     ),
 ]
@@ -2500,7 +2475,6 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         # Confirmed working on GEN4 PV models (MIC 600TL-X).
         allowedtypes=GEN2 | GEN3 | GEN4,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=True,
         icon="mdi:omega",
     ),
     # Not documented, source: https://www.photovoltaikforum.com/thread/192228-growatt-sph-modbus-rtu-rj45-pinout-und-register-beschreibung/?postID=3017838#post3017838
@@ -7103,7 +7077,6 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         register_type=REG_HOLDING,  ### HOLDING!!!
         register_data_type=REGISTER_U16,
         allowedtypes=HYBRID | GEN4,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-sync",
     ),
     GrowattModbusSensorEntityDescription(
@@ -7119,7 +7092,6 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
             3: "BMS 1 & 2 Connected",
         },
         allowedtypes=HYBRID | GEN4,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-sync",
     ),
     GrowattModbusSensorEntityDescription(
@@ -7174,7 +7146,6 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         register_data_type=REGISTER_U16,
         scale=0.1,
         allowedtypes=HYBRID | GEN4,
-        entity_registry_enabled_default=True,
         icon="mdi:battery",
     ),
     GrowattModbusSensorEntityDescription(
@@ -7188,7 +7159,6 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         register_data_type=REGISTER_U16,
         scale=0.1,
         allowedtypes=HYBRID | GEN4,
-        entity_registry_enabled_default=True,
         icon="mdi:battery",
     ),
     GrowattModbusSensorEntityDescription(
@@ -7198,7 +7168,6 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         register_type=REG_INPUT,  ### HOLDING!!!
         register_data_type=REGISTER_U16,
         allowedtypes=HYBRID | GEN4,
-        entity_registry_enabled_default=True,
         icon="mdi:battery-sync",
     ),
     GrowattModbusSensorEntityDescription(
@@ -7218,7 +7187,6 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
             7: "Updating",
         },
         allowedtypes=HYBRID | GEN4,
-        entity_registry_enabled_default=True,
         icon="mdi:battery",
     ),
     GrowattModbusSensorEntityDescription(
@@ -7365,7 +7333,6 @@ SENSOR_TYPES: list[GrowattModbusSensorEntityDescription] = [
         register_type=REG_HOLDING,
         scale=value_function_bms_module_combined_power,
         register_data_type=REGISTER_U16,
-        entity_registry_enabled_default=True,
         allowedtypes=HYBRID | GEN4,
         blacklist=APX_BMS_INPUT_SERIAL_PREFIXES,
         icon="mdi:battery",
