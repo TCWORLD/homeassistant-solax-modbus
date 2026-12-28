@@ -125,6 +125,7 @@ class SolaXModbusSelect(SelectEntity):
         self._attr_unique_id = make_unique_id(platform_name, select_info)
         self._name = select_info.name
         self._key = select_info.key
+        self._sensor_key = select_info.sensor_key
         self._register = select_info.register
         self._option_dict = select_info.option_dict
         self.entity_description = select_info
@@ -162,8 +163,9 @@ class SolaXModbusSelect(SelectEntity):
     def current_option(self) -> str | None:
         option_dict = self._option_dict or {}
 
-        if self._key in self._hub.data:
-            value = self._hub.data[self._key]
+        data_key = self._sensor_key or self._key
+        if data_key in self._hub.data:
+            value = self._hub.data[data_key]
         else:
             value = self.entity_description.initvalue
 
